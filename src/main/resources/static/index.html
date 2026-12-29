@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crumb &amp; Crust Bakery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root{color-scheme:light;--bg:#f8efdc;--card:#fffaf0;--ink:#3b2013;--berry:#6b3a22;--crust:#c58b4e;--line:#dfcaa8;--on:#fff6e6}
+        @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#21130c;--card:#332015;--ink:#f8efdc;--berry:#e8c99b;--line:#5c4030;--on:#2c170c}}
+        *{box-sizing:border-box;margin:0}
+        body{font-family:"Nunito Sans",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+        h1,h2,h3{font-family:Fraunces,serif;line-height:1.15}
+        .awning{height:44px;background:repeating-linear-gradient(90deg,var(--berry) 0 40px,var(--card) 40px 80px);-webkit-mask:radial-gradient(20px at 20px 24px,#000 98%,#0000) 0 0/40px 100%,linear-gradient(#000 24px,#0000 0);mask:radial-gradient(20px at 20px 24px,#000 98%,#0000) 0 0/40px 100%,linear-gradient(#000 24px,#0000 0)}
+        .wrap{max-width:1040px;margin:auto;padding:24px 16px}
+        header h1{font-size:clamp(2.4rem,8vw,4.5rem)}
+        .layout{display:grid;gap:32px;grid-template-columns:1fr 320px;align-items:start}
+        @media(max-width:760px){.layout{grid-template-columns:1fr}}
+        .filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+        input,textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+        button{font:inherit;font-weight:700;cursor:pointer;border:2px solid var(--berry);border-radius:99px;padding:6px 16px;background:none;color:var(--berry)}
+        button.solid,button[aria-pressed=true]{background:var(--berry);color:var(--on)}
+        button:disabled{opacity:.45;cursor:not-allowed}
+        .item{display:flex;gap:16px;align-items:center;padding:16px 0;border-bottom:1px dashed var(--line)}
+        .emoji{font-size:2.2rem;background:var(--card);border-radius:50%;width:64px;height:64px;display:grid;place-items:center;flex:none}
+        .info{flex:1}
+        .price{font-weight:700}
+        aside{background:var(--card);padding:20px;border-radius:12px;border-top:6px solid var(--crust)}
+        .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}
+        .qty button{padding:0 9px}
+        form{display:grid;gap:8px;margin-top:12px}
+        .total{font-size:1.2rem;font-weight:700;border-top:1px solid var(--line);padding-top:10px}
+        footer{text-align:center;padding:24px}
+        html{scroll-behavior:smooth}
+        section,.layout{scroll-margin-top:70px}
+        nav{position:sticky;top:0;z-index:5;background:var(--card);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding:14px;border-bottom:1px solid var(--line)}
+        nav a{color:var(--ink);text-decoration:none;font-weight:700}
+        nav a:hover{color:var(--berry)}
+        .hero{background:var(--berry);color:var(--on);text-align:center;padding:72px 16px}
+        .hero h1{font-size:clamp(2.8rem,10vw,6rem)}
+        .hero p{font-size:1.2rem;margin:12px 0}
+        .hero a{display:inline-block;margin:8px;padding:10px 22px;border-radius:99px;background:var(--card);color:var(--ink);font-weight:700;text-decoration:none}
+        #special{max-width:460px;margin:28px auto 0;background:var(--card);color:var(--ink);border-radius:16px;padding:18px;min-height:150px}
+        #special button{margin-top:8px}
+        .cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:16px}
+        .cards>div{background:var(--card);border-radius:16px;padding:24px}
+        section{margin-top:56px}
+        section h2,main h2{font-size:2rem}
+        select{font:inherit;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+        .item{transition:transform .2s}
+        .item:hover{transform:translateX(6px)}
+        #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .3s}
+        #toast.show{opacity:1}
+        @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+    </style>
+</head>
+<body>
+<nav><a href="#top">Home</a><a href="#shop">Menu and order</a><a href="#dine">Dine in</a><a href="#book">Book a table</a><a href="#visit">Visit</a></nav>
+<header class="hero" id="top">
+    <h1>Crumb &amp; Crust</h1>
+    <p>Bakery, café and kitchen. <strong id="open"></strong></p>
+    <a href="#shop">Order now</a><a href="#book">Book a table</a>
+    <div id="special" aria-live="polite"></div>
+</header>
+<div class="awning"></div>
+<div class="wrap">
+    <div class="layout" id="shop">
+        <main>
+            <h2>Our menu</h2>
+            <div class="filters" id="filters"></div>
+            <input id="search" type="search" placeholder="Search the menu" aria-label="Search the menu">
+            <div id="menu"></div>
+        </main>
+        <aside>
+            <h2>Your box</h2>
+            <div id="cart"></div>
+            <div class="row total"><span>Total</span><span id="total">₹0</span></div>
+            <form id="order">
+                <input name="customer" placeholder="Your name" aria-label="Your name" required>
+                <input name="phone" type="tel" placeholder="10-digit mobile number" aria-label="Mobile number" pattern="[0-9]{10}" required>
+                <textarea name="note" rows="2" placeholder="Note, e.g. message on the cake" aria-label="Order note"></textarea>
+                <button class="solid" id="place">Place order</button>
+            </form>
+            <p id="status" role="status"></p>
+        </aside>
+    </div>
+    <section id="dine">
+        <h2>Dine with us</h2>
+        <div class="cards">
+            <div><h3>☕ Morning café</h3><p>Fresh coffee with warm bakes, from 8 to 11 am.</p></div>
+            <div><h3>🍝 Lunch and dinner</h3><p>Sandwiches, pasta and pizza on our own dough.</p></div>
+            <div><h3>🎉 Parties and cakes</h3><p>Custom cakes and tables for birthdays. Order a day ahead.</p></div>
+        </div>
+    </section>
+    <section id="book">
+        <h2>Book a table</h2>
+        <form id="reserve">
+            <input name="guest" placeholder="Your name" aria-label="Your name" required>
+            <input name="date" type="date" aria-label="Date" required>
+            <input name="time" type="time" min="08:00" max="20:30" aria-label="Time, 8 am to 8:30 pm" required>
+            <select name="people" aria-label="Guests"><option>2 guests</option><option>4 guests</option><option>6 guests</option><option>8 guests</option></select>
+            <button class="solid">Book table</button>
+        </form>
+        <p id="booked" role="status"></p>
+    </section>
+    <section id="visit">
+        <h2>Visit us</h2>
+        <p>12 Market Road, your city. Phone: add your number here. Open daily, 8 am to 9 pm.</p>
+    </section>
+</div>
+<footer>© Crumb &amp; Crust</footer>
+<div id="toast" role="status"></div>
+<script>
+    const products = [
+        {id:1,name:"Sourdough loaf",cat:"Bread",price:180,icon:"🍞",desc:"Slow fermented, crisp crust"},
+        {id:2,name:"Butter croissant",cat:"Pastry",price:120,icon:"🥐",desc:"Flaky layers, real butter"},
+        {id:3,name:"Chocolate truffle cake",cat:"Cake",price:650,icon:"🎂",desc:"Half kg, dark chocolate"},
+        {id:4,name:"Blueberry muffin",cat:"Pastry",price:90,icon:"🧁",desc:"Soft, with whole berries"},
+        {id:5,name:"Choco chip cookies",cat:"Cookie",price:150,icon:"🍪",desc:"Box of six"},
+        {id:6,name:"Garlic baguette",cat:"Bread",price:140,icon:"🥖",desc:"Herb and garlic butter"},
+        {id:7,name:"Strawberry cheesecake",cat:"Cake",price:220,icon:"🍰",desc:"One thick slice"},
+        {id:8,name:"Glazed donut",cat:"Pastry",price:70,icon:"🍩",desc:"Light and sweet"},
+        {id:9,name:"Margherita pizza",cat:"Kitchen",price:280,icon:"🍕",desc:"Stone baked, fresh basil"},
+        {id:10,name:"Grilled veg sandwich",cat:"Kitchen",price:160,icon:"🥪",desc:"On our sourdough"},
+        {id:11,name:"White sauce pasta",cat:"Kitchen",price:240,icon:"🍝",desc:"Creamy, with vegetables"},
+        {id:12,name:"Cappuccino",cat:"Drinks",price:130,icon:"☕",desc:"Freshly ground beans"},
+        {id:13,name:"Cold coffee",cat:"Drinks",price:150,icon:"🥤",desc:"Thick and chilled"}
+    ];
+    const $ = id => document.getElementById(id);
+    let cat = "All", cart = {};
+    try { cart = JSON.parse(localStorage.getItem("cart")) || {}; } catch {}
+
+    function renderMenu() {
+        const q = $("search").value.trim().toLowerCase();
+        const list = products.filter(p => (cat === "All" || p.cat === cat) && p.name.toLowerCase().includes(q));
+        $("menu").innerHTML = list.map(p => `
+    <div class="item">
+      <span class="emoji">${p.icon}</span>
+      <div class="info"><h3>${p.name}</h3><p>${p.desc}</p><span class="price">₹${p.price}</span></div>
+      <button data-id="${p.id}" data-d="1" aria-label="Add ${p.name}">Add</button>
+    </div>`).join("") || "<p>No items match. Try another search.</p>";
+    }
+
+    function renderFilters() {
+        const cats = ["All", ...new Set(products.map(p => p.cat))];
+        $("filters").innerHTML = cats.map(c => `<button data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join("");
+    }
+
+    function renderCart() {
+        const items = products.filter(p => cart[p.id]);
+        $("cart").innerHTML = items.map(p => `
+    <div class="row"><span>${p.icon} ${p.name}</span>
+      <span class="qty" style="white-space:nowrap">
+        <button data-id="${p.id}" data-d="-1" aria-label="Remove one ${p.name}">−</button>
+        ${cart[p.id]}
+        <button data-id="${p.id}" data-d="1" aria-label="Add one ${p.name}">+</button>
+      </span></div>`).join("") || "<p>Your box is empty. Add something from the menu.</p>";
+        $("total").textContent = "₹" + items.reduce((s, p) => s + p.price * cart[p.id], 0);
+        $("place").disabled = !items.length;
+        try { localStorage.setItem("cart", JSON.stringify(cart)); } catch {}
+    }
+
+    document.addEventListener("click", e => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.cat) { cat = b.dataset.cat; renderFilters(); renderMenu(); }
+        if (b.dataset.id) {
+            const id = b.dataset.id;
+            cart[id] = (cart[id] || 0) + Number(b.dataset.d);
+            if (cart[id] <= 0) delete cart[id];
+            $("status").textContent = "";
+            renderCart();
+            if (b.dataset.d === "1") toast("Added to your box");
+        }
+    });
+
+    let timer, turn = 0;
+    function toast(msg) {
+        const t = $("toast");
+        t.textContent = msg; t.classList.add("show");
+        clearTimeout(timer);
+        timer = setTimeout(() => t.classList.remove("show"), 1500);
+    }
+    function showSpecial() {
+        const p = products[turn++ % products.length];
+        $("special").innerHTML = `<h3>${p.icon} ${p.name}</h3><p>${p.desc}, ₹${p.price}</p><button data-id="${p.id}" data-d="1">Add to box</button>`;
+    }
+    showSpecial();
+    setInterval(() => { if (!$("special").matches(":hover, :focus-within")) showSpecial(); }, 4000);
+    const hour = new Date().getHours();
+    $("open").textContent = hour >= 8 && hour < 21 ? "Open now." : "Closed now, opens at 8 am.";
+    const d = new Date();
+    $("reserve").elements.date.min = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    $("reserve").addEventListener("submit", e => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        $("booked").textContent = `Thanks ${f.get("guest")}! Demo booking for ${f.get("people")} on ${f.get("date")} at ${f.get("time")}.`;
+        e.target.reset();
+    });
+    $("search").addEventListener("input", renderMenu);
+    $("order").addEventListener("submit", e => {
+        e.preventDefault();
+        const name = new FormData(e.target).get("customer");
+        $("status").textContent = `Thanks ${name}! Demo order placed for ${$("total").textContent}.`;
+        cart = {};
+        e.target.reset();
+        renderCart();
+    });
+    renderFilters(); renderMenu(); renderCart();
+</script>
+</body>
+</html>
